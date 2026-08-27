@@ -57,6 +57,6 @@ class GMM:
 
 if __name__ == "__main__":
     gmm = GMM(n_components=2)
-    # print(gmm._gaussian_pdf(0.0, 0.0, 1.0))  # should be ~0.3989
-    # print(gmm._gaussian_pdf(1.0, 0.0, 1.0))  # should be ~0.2420
     print(gmm.fit([0,50,89,54,17,1,56,48,8]))
+    print(gmm.predict_proba([5,99]))
+    print(gmm.predict([5,99]))
