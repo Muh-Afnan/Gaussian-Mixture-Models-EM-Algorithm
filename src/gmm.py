@@ -14,12 +14,28 @@ class GMM:
         data_mean = sum(X) / len(X)
         data_var = sum((x - data_mean) ** 2 for x in X) / len(X)
         self.var = [max(data_var, 1e-6) for _ in range(self.n_components)]
+        self.log_likelihood_history = []
+
         for _ in range(self.max_iters):
             resp = self._e_step(X)
             old_mean = self.mean.copy()
             old_var = self.var.copy()
             old_weights = self.weights.copy()
             self.mean, self.var,self.weights = self._m_step(X,resp)
+            ll = sum(
+                math.log(
+                    sum(
+                        self._gaussian_pdf(x, m, v) * w
+                        for m, v, w in zip(
+                            self.mean,
+                            self.var,
+                            self.weights
+                        )
+                    )
+                )
+                for x in X
+            )
+            self.log_likelihood_history.append(ll)
             mean_change = max(abs(new - old) for new, old in zip(self.mean, old_mean))
             var_change = max(abs(new - old) for new, old in zip(self.var, old_var))
             weight_change = max(abs(new - old)for new, old in zip(self.weights, old_weights))
